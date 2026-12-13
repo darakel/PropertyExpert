@@ -11,3 +11,4 @@ ASP.NET Core nimmt Anfragen entgegen und greift mit Dapper auf PostgreSQL zu. De
 ## Entscheidungen
 
 - [Migrationen vor dem API-Start](decisions/001-migrations.md)
+- [SQL-Datenzugriff mit Dapper](decisions/002-data-access.md)
