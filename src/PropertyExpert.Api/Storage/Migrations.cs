@@ -13,7 +13,8 @@ public static class Migrations
         migrationLock.ExecuteNonQuery();
 
         var result = DeployChanges.To.PostgresqlDatabase(connectionString)
-            .WithScriptsEmbeddedInAssembly(typeof(Migrations).Assembly)
+            .WithScriptsEmbeddedInAssembly(typeof(Migrations).Assembly,
+                resource => resource.StartsWith("PropertyExpert.Api.Storage.Sql.", StringComparison.Ordinal))
             .WithTransactionPerScript()
             .LogToConsole()
             .Build().PerformUpgrade();
