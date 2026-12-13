@@ -1,4 +1,11 @@
-using Microsoft.AspNetCore.Mvc;
+using PropertyExpert.Api.Storage;
+
+if (args is ["migrate"])
+{
+    Migrations.Apply(Environment.GetEnvironmentVariable("ConnectionStrings__Postgres")
+        ?? throw new InvalidOperationException("The migration connection string is required."));
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();

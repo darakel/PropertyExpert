@@ -1,0 +1,38 @@
+services:
+  db:
+    image: docker.io/library/postgres:18.7
+    environment:
+      POSTGRES_DB: propertyexpert
+      POSTGRES_USER: propertyexpert_migrator
+      POSTGRES_PASSWORD: local-migrator
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U propertyexpert_migrator -d propertyexpert"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+  migrate:
+    image: propertyexpert-local:dev
+    build: .
+    command: ["migrate"]
+    environment:
+      ConnectionStrings__Postgres: Host=db;Database=propertyexpert;Username=propertyexpert_migrator;Password=local-migrator
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: propertyexpert-local:dev
+    build: .
+    environment:
+      ConnectionStrings__Postgres: Host=db;Database=propertyexpert;Username=propertyexpert_runtime;Password=local-runtime
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  postgres-data:
