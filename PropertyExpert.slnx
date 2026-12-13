@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PropertyExpert.Api/PropertyExpert.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PropertyExpert.Tests/PropertyExpert.Tests.csproj" />
+  </Folder>
+</Solution>
