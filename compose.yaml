@@ -36,5 +36,22 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
 
+  worker:
+    image: propertyexpert-local:dev
+    build: .
+    command: ["worker"]
+    environment:
+      ConnectionStrings__Postgres: Host=db;Database=propertyexpert;Username=propertyexpert_runtime;Password=local-runtime
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      receiver:
+        condition: service_started
+
+  receiver:
+    image: propertyexpert-local:dev
+    build: .
+    command: ["receiver"]
+
 volumes:
   postgres-data:

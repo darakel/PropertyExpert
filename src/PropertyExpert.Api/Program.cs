@@ -1,5 +1,6 @@
 using Npgsql;
 using PropertyExpert.Api.Intake;
+using PropertyExpert.Api.Notifications;
 using PropertyExpert.Api.Storage;
 
 if (args is ["migrate"])
@@ -7,6 +8,18 @@ if (args is ["migrate"])
     Migrations.Apply(Environment.GetEnvironmentVariable("ConnectionStrings__Postgres")
         ?? throw new InvalidOperationException("The migration connection string is required."),
         seedDemo: Environment.GetEnvironmentVariable("PROPERTYEXPERT_SEED_DEMO") == "true");
+    return;
+}
+
+if (args is ["worker"])
+{
+    await WorkerHost.Run();
+    return;
+}
+
+if (args is ["receiver"])
+{
+    await DemoReceiver.Run();
     return;
 }
 
