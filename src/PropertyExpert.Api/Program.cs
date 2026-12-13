@@ -1,6 +1,44 @@
+using Microsoft.AspNetCore.Mvc;
+
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.ClearProviders();
+builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
+builder.Services.AddHealthChecks();
+builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        var problem = context.ProblemDetails;
+        if (!problem.Extensions.ContainsKey("code"))
+            problem.Extensions["code"] = $"http_{problem.Status}";
+        problem.Extensions["correlationId"] = context.HttpContext.TraceIdentifier;
+    };
+});
+
 var app = builder.Build();
-
-app.MapGet("/", () => "Hello World!");
-
+app.Use(async (context, next) =>
+{
+    var correlationId = context.TraceIdentifier;
+    context.Response.Headers["X-Correlation-Id"] = correlationId;
+    using var scope = app.Logger.BeginScope(new Dictionary<string, object>
+    {
+        ["CorrelationId"] = correlationId
+    });
+    try
+    {
+        await next(context);
+    }
+    finally
+    {
+        app.Logger.LogInformation("HTTP {Method} {Route} responded with {StatusCode}",
+            context.Request.Method, context.GetEndpoint()?.DisplayName, context.Response.StatusCode);
+    }
+});
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.MapHealthChecks("/health");
+app.MapOpenApi();
 app.Run();
+
+public partial class Program;
