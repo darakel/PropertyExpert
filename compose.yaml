@@ -18,6 +18,7 @@ services:
     build: .
     command: ["migrate"]
     environment:
+      PROPERTYEXPERT_SEED_DEMO: "true"
       ConnectionStrings__Postgres: Host=db;Database=propertyexpert;Username=propertyexpert_migrator;Password=local-migrator
     depends_on:
       db:

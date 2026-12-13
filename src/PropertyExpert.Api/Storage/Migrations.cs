@@ -5,7 +5,7 @@ namespace PropertyExpert.Api.Storage;
 
 public static class Migrations
 {
-    public static void Apply(string connectionString)
+    public static void Apply(string connectionString, bool seedDemo = false)
     {
         using var guard = new NpgsqlConnection(connectionString);
         guard.Open();
@@ -20,5 +20,15 @@ public static class Migrations
 
         if (!result.Successful)
             throw new InvalidOperationException("The database migration failed.", result.Error);
+
+        if (seedDemo)
+        {
+            using var seed = typeof(Migrations).Assembly
+                .GetManifestResourceStream("PropertyExpert.Api.Storage.DemoSeed.sql")
+                ?? throw new InvalidOperationException("The demo seed was not embedded.");
+            using var reader = new StreamReader(seed);
+            using var command = new NpgsqlCommand(reader.ReadToEnd(), guard);
+            command.ExecuteNonQuery();
+        }
     }
 }
