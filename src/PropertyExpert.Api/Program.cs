@@ -1,3 +1,5 @@
+using Npgsql;
+using PropertyExpert.Api.Intake;
 using PropertyExpert.Api.Storage;
 
 if (args is ["migrate"])
@@ -12,6 +14,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
 builder.Services.AddHealthChecks();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(services => NpgsqlDataSource.Create(
+    services.GetRequiredService<IConfiguration>().GetConnectionString("Postgres")
+    ?? throw new InvalidOperationException("The PostgreSQL application connection string is required.")));
+builder.Services.AddSingleton<TenantAccess>();
+builder.Services.AddSingleton<AssessmentStore>();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails(options =>
 {
@@ -47,6 +55,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.MapHealthChecks("/health");
 app.MapOpenApi();
+app.MapAssessments();
 app.Run();
 
 public partial class Program;
