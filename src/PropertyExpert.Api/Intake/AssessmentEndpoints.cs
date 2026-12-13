@@ -11,6 +11,8 @@ public static partial class AssessmentEndpoints
         app.MapPost(BasePath, Submit).WithName("CreateAssessment");
         app.MapGet(BasePath + "/{id:guid}", Get).WithName("GetAssessment");
         app.MapGet(BasePath + "/{id:guid}/history", History).WithName("GetAssessmentHistory");
+        app.MapPost(BasePath + "/{id:guid}/transitions", Transition).WithName("TransitionAssessment");
+        app.MapPost(BasePath + "/{id:guid}/documents", AddDocuments).WithName("AddAssessmentDocuments");
     }
 
     private static async Task<IResult> Submit(HttpContext context, TenantAccess access,
