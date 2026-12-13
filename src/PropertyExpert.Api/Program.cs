@@ -20,6 +20,7 @@ builder.Services.AddSingleton(services => NpgsqlDataSource.Create(
     ?? throw new InvalidOperationException("The PostgreSQL application connection string is required.")));
 builder.Services.AddSingleton<TenantAccess>();
 builder.Services.AddSingleton<AssessmentStore>();
+builder.Services.AddSingleton<CursorCodec>();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails(options =>
 {

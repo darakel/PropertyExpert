@@ -8,16 +8,24 @@ namespace PropertyExpert.Tests.Database;
 
 public sealed class TestApplication(string connectionString) : WebApplicationFactory<Program>
 {
+    private readonly FixedClock clock = new();
+
+    public void Advance(TimeSpan duration) => clock.Now += duration;
+
     public const string Requests = "/api/assessment-requests";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-            new Dictionary<string, string?> { ["ConnectionStrings:Postgres"] = connectionString }));
+            new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Postgres"] = connectionString,
+                ["CursorSigningKey"] = "test-key-for-pagination-cursor-signing"
+            }));
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<TimeProvider>();
-            services.AddSingleton<TimeProvider>(new FixedClock());
+            services.AddSingleton<TimeProvider>(clock);
         });
     }
 
@@ -31,6 +39,7 @@ public sealed class TestApplication(string connectionString) : WebApplicationFac
 
     private sealed class FixedClock : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => new(2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
+        public DateTimeOffset Now { get; set; } = new(2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 }

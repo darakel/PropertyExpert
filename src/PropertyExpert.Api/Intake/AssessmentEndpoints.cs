@@ -8,6 +8,7 @@ public static partial class AssessmentEndpoints
 
     public static void MapAssessments(this WebApplication app)
     {
+        app.MapGet(BasePath, List).WithName("ListAssessments");
         app.MapPost(BasePath, Submit).WithName("CreateAssessment");
         app.MapGet(BasePath + "/{id:guid}", Get).WithName("GetAssessment");
         app.MapGet(BasePath + "/{id:guid}/history", History).WithName("GetAssessmentHistory");

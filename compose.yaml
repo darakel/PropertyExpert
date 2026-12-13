@@ -28,6 +28,7 @@ services:
     image: propertyexpert-local:dev
     build: .
     environment:
+      CursorSigningKey: propertyexpert-local-only-cursor-signing-key
       ConnectionStrings__Postgres: Host=db;Database=propertyexpert;Username=propertyexpert_runtime;Password=local-runtime
     depends_on:
       migrate:

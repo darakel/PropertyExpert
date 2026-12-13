@@ -9,6 +9,8 @@ public sealed record Assessment(Guid Id, string ExternalOrderId, string CountryC
 {
     public Assessment() : this(Guid.Empty, "", "", "", "", "", [], [], default, default, 0, "") { }
 
+    public string? PageSnapshot { get; init; }
+
     public string ETag => $"\"{Version}\"";
 
     public object Representation() => new
