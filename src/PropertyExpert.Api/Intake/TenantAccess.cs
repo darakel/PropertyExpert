@@ -3,9 +3,15 @@ using Npgsql;
 
 namespace PropertyExpert.Api.Intake;
 
-public sealed record CountryRule(string CountryCode, string Currency, decimal Threshold, string[] AlwaysExpert);
+public sealed record CountryRule(string CountryCode, string Currency, decimal Threshold, string[] AlwaysExpert)
+{
+    public CountryRule() : this("", "", 0, []) { }
+}
 
-public sealed record Tenant(Guid Id, string[] AlwaysExpert);
+public sealed record Tenant(Guid Id, string[] AlwaysExpert)
+{
+    public Tenant() : this(Guid.Empty, []) { }
+}
 
 public sealed class TenantAccess(NpgsqlDataSource dataSource)
 {
