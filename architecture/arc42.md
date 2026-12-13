@@ -14,3 +14,4 @@ ASP.NET Core nimmt Anfragen entgegen und greift mit Dapper auf PostgreSQL zu. De
 - [SQL-Datenzugriff mit Dapper](decisions/002-data-access.md)
 - [Auftragsänderungen synchron festschreiben](decisions/003-synchronous-mutations.md)
 - [Transaktionale Outbox mit Rebus](decisions/004-outbox-and-transport.md)
+- [Stabile Pagination bei parallelen Anlagen](decisions/005-pagination.md)
