@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: propertyexpert_migrator
       POSTGRES_PASSWORD: local-migrator
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U propertyexpert_migrator -d propertyexpert"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U propertyexpert_migrator -d propertyexpert"]
       interval: 2s
       timeout: 2s
       retries: 20
@@ -15,7 +15,7 @@ services:
 
   migrate:
     image: propertyexpert-local:dev
-    build: .
+    pull_policy: never
     command: ["migrate"]
     environment:
       PROPERTYEXPERT_SEED_DEMO: "true"
@@ -26,6 +26,7 @@ services:
 
   api:
     image: propertyexpert-local:dev
+    pull_policy: never
     build: .
     environment:
       CursorSigningKey: propertyexpert-local-only-cursor-signing-key
@@ -36,9 +37,22 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
 
+  api-secondary:
+    image: propertyexpert-local:dev
+    pull_policy: never
+    profiles: ["load"]
+    environment:
+      CursorSigningKey: propertyexpert-local-only-cursor-signing-key
+      ConnectionStrings__Postgres: Host=db;Database=propertyexpert;Username=propertyexpert_runtime;Password=local-runtime
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8081:8080"
+
   worker:
     image: propertyexpert-local:dev
-    build: .
+    pull_policy: never
     command: ["worker"]
     environment:
       ConnectionStrings__Postgres: Host=db;Database=propertyexpert;Username=propertyexpert_runtime;Password=local-runtime
@@ -50,7 +64,7 @@ services:
 
   receiver:
     image: propertyexpert-local:dev
-    build: .
+    pull_policy: never
     command: ["receiver"]
 
 volumes:
