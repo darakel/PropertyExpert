@@ -40,7 +40,11 @@ internal sealed record PageFilter(string? Status, string? Route, string? Country
         if (!DateTimeOffset.TryParseExact(text, UtcFormats, CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal, out var parsed) || parsed.Offset != TimeSpan.Zero)
             return false;
-        value = parsed.UtcDateTime;
+        // PostgreSQL timestamptz uses microseconds. Both bounds compare against the next
+        // representable instant when the client's precision is finer.
+        var ticks = parsed.UtcDateTime.Ticks;
+        var adjustment = (10 - ticks % 10) % 10;
+        value = new DateTime(Math.Min(ticks + adjustment, DateTime.MaxValue.Ticks), DateTimeKind.Utc);
         return true;
     }
 }

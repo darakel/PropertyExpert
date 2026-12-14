@@ -70,6 +70,24 @@ public sealed class PaginationTests
         });
     }
 
+    [Test]
+    public async Task FractionalBoundKeepsInclusiveFromAndExclusiveToAtDatabasePrecision()
+    {
+        await using var db = await PostgreSqlRuntime.CreateDatabase();
+        using var host = new TestApplication(db.ConnectionString);
+        using var client = host.Client();
+        using var result = await client.PostAsJsonAsync(TestApplication.Requests, IntakeTests.Order());
+        Assert.That(result.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+        const string tickAfter = "2026-12-13T12:00:00.0000001Z";
+        var from = await client.GetFromJsonAsync<JsonElement>($"{TestApplication.Requests}?createdFrom={tickAfter}");
+        var to = await client.GetFromJsonAsync<JsonElement>($"{TestApplication.Requests}?createdTo={tickAfter}");
+        Assert.Multiple(() =>
+        {
+            Assert.That(Ids(from), Is.Empty);
+            Assert.That(Ids(to), Is.EqualTo(new[] { "ORD-1" }));
+        });
+    }
+
     private static IEnumerable<string> Ids(JsonElement page) =>
         page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("externalOrderId").GetString()!);
 }
