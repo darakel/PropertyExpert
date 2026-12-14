@@ -11,6 +11,7 @@ Mandantenfähige ASP.NET-Core-API auf .NET 11 und PostgreSQL. Die API schreibt �
 
 - .NET SDK gemäß `global.json`, Docker mit Compose und für den Lasttest Python 3.
 - Im Repository: `docker compose up --build -d`. Compose startet PostgreSQL, Migration und Seed; API und Worker warten auf eine erfolgreiche Migration. Der Receiver protokolliert Demo-Webhooks: `docker compose logs -f receiver worker`.
+- [Swagger UI](http://localhost:8080/swagger/index.html) ist im Compose-Setup für die Demo aktiv. Unter **Authorize** `demo-key-a` oder `demo-key-b` eingeben, dann einen Endpunkt mit **Try it out** ausführen. Wenn Windows-Loopback mit Podman nicht erreichbar ist, zeigt der [Testleitfaden](TESTING.md#im-browser-ausprobieren) den lokalen Tunnel.
 - `curl.exe http://localhost:8080/health` prüft den API-Prozess; OpenAPI liegt unter `/openapi/v1.json`. `docker compose down` stoppt die Dienste; `docker compose down -v` löscht zusätzlich die Demo-Datenbank.
 - `dotnet test` baut und prüft die Lösung. Die Integrationstests benötigen einen erreichbaren Docker-Daemon und verwenden PostgreSQL-Testcontainer.
 
@@ -25,6 +26,12 @@ $created.Headers.ETag
 ```
 
 `GET` auf die Location liefert den Auftrag, `GET .../{id}/history` seine Historie. Eine identische Wiederholung liefert 200 statt 201 und den aktuellen ETag; eine abweichende Wiederholung mit derselben externen ID liefert 409. `POST .../{id}/transitions` mit `{"action":"Start"}`, `Complete` oder `Cancel` und `If-Match` ändert den Status. `POST .../{id}/documents` mit `{"documents":["DamagePhoto","Invoice"]}` ergänzt Dokumente. Für Änderungen den zuletzt gelieferten ETag verwenden.
+
+## Wo liegen die Endpunkte?
+
+[Program.cs](src/PropertyExpert.Api/Program.cs) konfiguriert die Anwendung und ruft `MapAssessments()` auf. Die HTTP-Routen stehen in [AssessmentEndpoints.cs](src/PropertyExpert.Api/Intake/AssessmentEndpoints.cs). Das sind ASP.NET Core Minimal APIs. Die Handler für Dokumente und Statuswechsel stehen in [MutationEndpoints.cs](src/PropertyExpert.Api/Intake/MutationEndpoints.cs), der Listen-Handler in [ListEndpoint.cs](src/PropertyExpert.Api/Intake/ListEndpoint.cs).
+
+Innerhalb von `Intake/` lösen `TenantAccess`, `SubmissionValidation` und `AssessmentRouting` Mandant, Eingabeprüfung und fachliche Route auf. Die `AssessmentStore`-Dateien enthalten den Dapper-Zugriff auf PostgreSQL. `Storage/` enthält Migrationen und Seeds. `Notifications/` enthält Outbox-Relay, Rebus-Worker und Demo-Empfänger.
 
 ## Verhalten und Grenzen
 
@@ -46,7 +53,7 @@ Compose-Zugangsdaten, API-Keys, Cursor-Signaturschlüssel und Receiver sind auss
 
 ## Testabdeckung
 
-`dotnet test --settings coverage.runsettings --collect:"XPlat Code Coverage"` erzeugt einen Cobertura-Bericht für den handgeschriebenen Anwendungscode. Der verifizierte Podman-Lauf umfasst **38 bestandene Tests**, **89,2 % Zeilenabdeckung** und **80,5 % Zweigabdeckung**. Generierte OpenAPI-Dateien liegen außerhalb der Messung. Die Tests kombinieren isolierte Unit-Tests mit HTTP- und PostgreSQL-Integrationstests. Für Parallelität, Transaktionen und Rebus zählen die fachlichen Assertions mehr als der Prozentwert. Getestet sind unter anderem parallele Anlage und ETag-Updates, ein erzwungener Outbox-Rollback, verspätete Commits, Retry-Termine und die Error Queue. Ein Broker-Wechsel und ein Rollback auf eine ältere Release-Version wurden nicht ausgeführt.
+`dotnet test --settings coverage.runsettings --collect:"XPlat Code Coverage"` erzeugt einen Cobertura-Bericht für den handgeschriebenen Anwendungscode. Der verifizierte Podman-Lauf umfasst **40 bestandene Tests**, **89,8 % Zeilenabdeckung** und **81,4 % Zweigabdeckung**. Generierte OpenAPI-Dateien liegen außerhalb der Messung. Die Tests kombinieren isolierte Unit-Tests mit HTTP- und PostgreSQL-Integrationstests. Für Parallelität, Transaktionen und Rebus zählen die fachlichen Assertions mehr als der Prozentwert. Getestet sind unter anderem parallele Anlage und ETag-Updates, ein erzwungener Outbox-Rollback, verspätete Commits, Retry-Termine und die Error Queue. Ein Broker-Wechsel und ein Rollback auf eine ältere Release-Version wurden nicht ausgeführt.
 
 ## Reproduzierbare Lastmessung
 

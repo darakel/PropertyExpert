@@ -1,5 +1,27 @@
 # Den Dienst testen
 
+## Im Browser ausprobieren
+
+Nach `podman compose -p propertyexpert up --build -d` [Swagger UI öffnen](http://localhost:8080/swagger/index.html). Die Demo aktiviert die Oberfläche mit `Demo__EnableSwagger=true`. Der API-Key wird am Button **Authorize** einmal pro Sitzung gesetzt. Verwende `demo-key-a` für Versicherer A und `demo-key-b` für B.
+
+Falls Windows den Podman-Port 8080 nicht erreicht, starte `.\tools\swagger-podman-tunnel.ps1` in einem zweiten PowerShell-Fenster und öffne [Swagger auf Port 18080](http://127.0.0.1:18080/swagger/index.html). Der Tunnel bindet nur an die lokale Windows-Adresse. Lass das Fenster während der Demo offen.
+
+1. `GET /api/assessment-requests` aufklappen, **Try it out** anklicken und **Execute** wählen. Eine leere Liste ist bei frischer Datenbank normal.
+2. Unter `POST /api/assessment-requests` den folgenden JSON-Body verwenden. Eine neue externe ID und das aktuelle UTC-Datum verwenden. Aus der Antwort die Auftrags-ID und den ETag kopieren.
+3. Bei `POST /api/assessment-requests/{id}/transitions` die ID eintragen. Im Feld **If-Match** den ETag mit Anführungszeichen einfügen, etwa `"1"`. Ein Auftrag mit Status `Open` kann mit `{"action":"Start"}` nach `InReview` wechseln.
+
+```json
+{
+  "externalOrderId": "swagger-demo-01",
+  "countryCode": "DE",
+  "currency": "EUR",
+  "estimatedDamageAmount": 100,
+  "damageType": "Water",
+  "incidentDate": "YYYY-MM-DD",
+  "documents": ["DamagePhoto", "Invoice"]
+}
+```
+
 ## 1. Durchgängiger Test mit Podman unter Windows
 
 PowerShell im PropertyExpert-Ordner öffnen. Die Podman-Maschine muss laufen.
