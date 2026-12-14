@@ -43,6 +43,9 @@ public sealed class NotificationTests
             {
                 await handler.Handle(new(id));
                 Assert.That(attempts, Is.EqualTo(index + 1), "Duplicate delivery before the due time must be ignored.");
+                await using var query = new NpgsqlCommand("SELECT next_attempt_at FROM assessment.outbox", connection);
+                var actual = (DateTime)(await query.ExecuteScalarAsync())!;
+                Assert.That(actual, Is.EqualTo(clock.Now.UtcDateTime.AddSeconds(delays[index])));
                 clock.Now += TimeSpan.FromSeconds(delays[index]);
             }
         }

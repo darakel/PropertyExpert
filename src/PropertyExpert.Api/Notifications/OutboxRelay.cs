@@ -63,7 +63,9 @@ public sealed class OutboxRelay(NpgsqlDataSource dataSource, IBus bus, TimeProvi
             UPDATE assessment.outbox event
             SET dispatch_after = @leaseEnd
             FROM candidate
-            WHERE event.event_id = candidate.event_id
+            WHERE event.event_id = candidate.event_id AND event.status = 'Pending'
+              AND event.next_attempt_at <= @now AND event.dispatch_after <= @now
+              AND (event.delivery_until IS NULL OR event.delivery_until <= @now)
             RETURNING event.event_id
             """, new { now, leaseEnd = now.AddSeconds(30) }, cancellationToken: ct));
     }
