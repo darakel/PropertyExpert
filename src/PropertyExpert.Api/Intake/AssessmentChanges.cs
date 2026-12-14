@@ -4,12 +4,12 @@ namespace PropertyExpert.Api.Intake;
 
 public sealed partial class AssessmentStore
 {
-    public async Task<Assessment?> Update(Guid corporation, Assessment before, Assessment desired,
+    public async Task<AssessmentRequest?> Update(Guid corporation, AssessmentRequest before, AssessmentRequest desired,
         string trigger, DateTime now, CancellationToken ct)
     {
         await using var connection = await source.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
-        var after = await connection.QuerySingleOrDefaultAsync<Assessment>(new CommandDefinition($"""
+        var after = await connection.QuerySingleOrDefaultAsync<AssessmentRequest>(new CommandDefinition($"""
             UPDATE assessment.requests
             SET status = @Status, route = @Route, routing_reason = @RoutingReason,
                 documents = @Documents, missing_documents = @MissingDocuments,

@@ -5,7 +5,7 @@ namespace PropertyExpert.Api.Intake;
 
 public sealed partial class AssessmentStore
 {
-    public async Task<(Assessment Assessment, bool Created)> Create(Guid corporation,
+    public async Task<(AssessmentRequest Assessment, bool Created)> Create(Guid corporation,
         IntakeSubmission input, RoutingDecision routing, DateTime now, CancellationToken ct)
     {
         await using var connection = await source.OpenConnectionAsync(ct);
@@ -15,7 +15,7 @@ public sealed partial class AssessmentStore
             return (existing, false);
 
         await using var transaction = await connection.BeginTransactionAsync(ct);
-        var created = await connection.QuerySingleOrDefaultAsync<Assessment>(new CommandDefinition($"""
+        var created = await connection.QuerySingleOrDefaultAsync<AssessmentRequest>(new CommandDefinition($"""
             INSERT INTO assessment.requests
                 (id, corporation_id, external_order_id, country_code, original_submission, route,
                  status, routing_reason, documents, missing_documents, created_at_utc, updated_at_utc)
@@ -39,9 +39,9 @@ public sealed partial class AssessmentStore
         return (existing, false);
     }
 
-    private static Task<Assessment?> FindExternal(NpgsqlConnection connection, Guid corporation,
+    private static Task<AssessmentRequest?> FindExternal(NpgsqlConnection connection, Guid corporation,
         string externalOrderId, CancellationToken ct) =>
-        connection.QuerySingleOrDefaultAsync<Assessment>(new CommandDefinition(
+        connection.QuerySingleOrDefaultAsync<AssessmentRequest>(new CommandDefinition(
             $"SELECT {Columns} FROM assessment.requests WHERE corporation_id = @corporation AND external_order_id = @externalOrderId",
             new { corporation, externalOrderId }, cancellationToken: ct));
 }

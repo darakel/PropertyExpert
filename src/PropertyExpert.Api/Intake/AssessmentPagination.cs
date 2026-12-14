@@ -4,11 +4,11 @@ namespace PropertyExpert.Api.Intake;
 
 public sealed partial class AssessmentStore
 {
-    internal async Task<Assessment[]> Page(Guid corporation, PageFilter filter, CursorPosition? position,
+    internal async Task<AssessmentRequest[]> Page(Guid corporation, PageFilter filter, CursorPosition? position,
         CancellationToken ct)
     {
         await using var connection = await source.OpenConnectionAsync(ct);
-        var rows = await connection.QueryAsync<Assessment>(new CommandDefinition($"""
+        var rows = await connection.QueryAsync<AssessmentRequest>(new CommandDefinition($"""
             WITH boundary AS (
                 SELECT COALESCE(CAST(@snapshot AS pg_snapshot), pg_current_snapshot()) AS value
             )

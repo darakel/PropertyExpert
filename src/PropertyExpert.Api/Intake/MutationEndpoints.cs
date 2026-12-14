@@ -11,7 +11,7 @@ public static partial class AssessmentEndpoints
         AssessmentStore store, TimeProvider clock) => Change(id, context, access, store, clock, ApplyDocuments);
 
     private static async Task<IResult> Change(Guid id, HttpContext context, TenantAccess access,
-        AssessmentStore store, TimeProvider clock, Func<Assessment, JsonElement, ChangeResult> apply)
+        AssessmentStore store, TimeProvider clock, Func<AssessmentRequest, JsonElement, ChangeResult> apply)
     {
         var tenant = await Authorize(context, access);
         if (tenant is null)
@@ -44,7 +44,7 @@ public static partial class AssessmentEndpoints
         return Results.Ok(updated.Representation());
     }
 
-    private static ChangeResult ApplyTransition(Assessment order, JsonElement body)
+    private static ChangeResult ApplyTransition(AssessmentRequest order, JsonElement body)
     {
         var action = SubmissionValidation.Text(body, "action");
         if (action is not ("Start" or "Complete" or "Cancel"))
@@ -61,7 +61,7 @@ public static partial class AssessmentEndpoints
             : new(order with { Status = status }, action);
     }
 
-    private static ChangeResult ApplyDocuments(Assessment order, JsonElement body)
+    private static ChangeResult ApplyDocuments(AssessmentRequest order, JsonElement body)
     {
         var errors = new Dictionary<string, string[]>();
         var documents = SubmissionValidation.ReadDocuments(body, errors);
@@ -85,7 +85,7 @@ public static partial class AssessmentEndpoints
         return new(desired, "AddDocuments");
     }
 
-    private static IResult InvalidStatus(Assessment order, string trigger) => Results.Problem(
+    private static IResult InvalidStatus(AssessmentRequest order, string trigger) => Results.Problem(
         statusCode: 409, title: $"The requested change is not allowed in {order.Status}.",
         extensions: new Dictionary<string, object?>
         {
@@ -94,5 +94,5 @@ public static partial class AssessmentEndpoints
 
     private static IResult Stale() => Problem(412, "etag_mismatch", "The assessment ETag is stale.");
 
-    private sealed record ChangeResult(Assessment? Desired = null, string? Trigger = null, IResult? Error = null);
+    private sealed record ChangeResult(AssessmentRequest? Desired = null, string? Trigger = null, IResult? Error = null);
 }

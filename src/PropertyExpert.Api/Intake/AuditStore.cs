@@ -9,7 +9,7 @@ public sealed record AuditEntry(DateTime OccurredAtUtc, string Trigger, string? 
 public sealed partial class AssessmentStore
 {
     private static async Task AddHistory(NpgsqlConnection connection, NpgsqlTransaction transaction,
-        Guid corporation, Assessment? before, Assessment after, string trigger, CancellationToken ct)
+        Guid corporation, AssessmentRequest? before, AssessmentRequest after, string trigger, CancellationToken ct)
     {
         await connection.ExecuteAsync(new CommandDefinition("""
             INSERT INTO assessment.audit

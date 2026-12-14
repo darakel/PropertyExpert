@@ -3,11 +3,11 @@ using Npgsql;
 
 namespace PropertyExpert.Api.Intake;
 
-public sealed record Assessment(Guid Id, string ExternalOrderId, string CountryCode, string Status,
+public sealed record AssessmentRequest(Guid Id, string ExternalOrderId, string CountryCode, string Status,
     string Route, string RoutingReason, string[] MissingDocuments, string[] Documents,
     DateTime CreatedAtUtc, DateTime UpdatedAtUtc, long Version, string OriginalSubmission)
 {
-    public Assessment() : this(Guid.Empty, "", "", "", "", "", [], [], default, default, 0, "") { }
+    public AssessmentRequest() : this(Guid.Empty, "", "", "", "", "", [], [], default, default, 0, "") { }
 
     public string? PageSnapshot { get; init; }
 
@@ -28,10 +28,10 @@ public sealed partial class AssessmentStore(NpgsqlDataSource dataSource)
         original_submission AS "OriginalSubmission"
         """;
 
-    public async Task<Assessment?> Get(Guid corporation, Guid id, CancellationToken ct)
+    public async Task<AssessmentRequest?> Get(Guid corporation, Guid id, CancellationToken ct)
     {
         await using var connection = await source.OpenConnectionAsync(ct);
-        return await connection.QuerySingleOrDefaultAsync<Assessment>(new CommandDefinition(
+        return await connection.QuerySingleOrDefaultAsync<AssessmentRequest>(new CommandDefinition(
             $"SELECT {Columns} FROM assessment.requests WHERE corporation_id = @corporation AND id = @id",
             new { corporation, id }, cancellationToken: ct));
     }
