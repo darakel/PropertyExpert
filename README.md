@@ -1,11 +1,12 @@
 # Damage Assessment Intake Service
 
-Mandantenfähige ASP.NET-Core-API auf .NET 11 und PostgreSQL. Die API schreibt Änderungen synchron; ein separater Worker übergibt Ereignisse aus einer transaktionalen Outbox über Rebus an einen Demo-Webhook. `architecture/` die Architektur und ADRs, `src/` den Dienst und `tests/` die NUnit-Tests.
+Mandantenfähige ASP.NET-Core-API auf .NET 11 und PostgreSQL. Die API schreibt Änderungen synchron. Ein separater Worker liefert Outbox-Ereignisse über Rebus an einen Demo-Webhook. `src/` enthält den Dienst, `tests/` die NUnit-Tests und `architecture/` die Architektur und ADRs.
 
 ## Schnellzugriff
 
 - [Ablaufdiagramme und A/C-Vergleich](architecture/flows.md)
 - [Testanleitung und ETag-Erklärung](TESTING.md)
+- [Implementierungsplan](PLAN.md) und [Entwicklungsleitlinien](AGENTS.md)
 
 ## Voraussetzungen und Start
 
