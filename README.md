@@ -1,6 +1,6 @@
 # Damage Assessment Intake Service
 
-Mandantenfähige ASP.NET-Core-API auf .NET 11 und PostgreSQL. Die API schreibt Änderungen synchron; ein separater Worker übergibt Ereignisse aus einer transaktionalen Outbox über Rebus an einen Demo-Webhook. `PLAN.md` enthält Umfang und Umsetzungsplan, `architecture/` die Architektur und ADRs, `src/` den Dienst und `tests/` die NUnit-Tests.
+Mandantenfähige ASP.NET-Core-API auf .NET 11 und PostgreSQL. Die API schreibt Änderungen synchron; ein separater Worker übergibt Ereignisse aus einer transaktionalen Outbox über Rebus an einen Demo-Webhook. `architecture/` die Architektur und ADRs, `src/` den Dienst und `tests/` die NUnit-Tests.
 
 ## Schnellzugriff
 
@@ -29,9 +29,9 @@ $created.Headers.ETag
 
 ## Wo liegen die Endpunkte?
 
-[Program.cs](src/PropertyExpert.Api/Program.cs) konfiguriert die Anwendung und ruft `MapAssessments()` auf. Die HTTP-Routen stehen in [AssessmentEndpoints.cs](src/PropertyExpert.Api/Intake/AssessmentEndpoints.cs). Das sind ASP.NET Core Minimal APIs. Die Handler für Dokumente und Statuswechsel stehen in [MutationEndpoints.cs](src/PropertyExpert.Api/Intake/MutationEndpoints.cs), der Listen-Handler in [ListEndpoint.cs](src/PropertyExpert.Api/Intake/ListEndpoint.cs).
+[Program.cs](src/PropertyExpert.Api/Program.cs) konfiguriert die Anwendung und ruft `MapAssessments()` auf. Die HTTP-Routen stehen in [AssessmentEndpoints.cs](src/PropertyExpert.Api/AssessmentRequests/Endpoints/AssessmentEndpoints.cs). Das sind ASP.NET Core Minimal APIs. Die Handler für Dokumente und Statuswechsel stehen in [MutationEndpoints.cs](src/PropertyExpert.Api/AssessmentRequests/Endpoints/MutationEndpoints.cs), der Listen-Handler in [ListEndpoint.cs](src/PropertyExpert.Api/AssessmentRequests/Endpoints/ListEndpoint.cs).
 
-Innerhalb von `Intake/` lösen `TenantAccess`, `SubmissionValidation` und `AssessmentRouting` Mandant, Eingabeprüfung und fachliche Route auf. Die `AssessmentStore`-Dateien enthalten den Dapper-Zugriff auf PostgreSQL. `Storage/` enthält Migrationen und Seeds. `Notifications/` enthält Outbox-Relay, Rebus-Worker und Demo-Empfänger.
+Im Modul `AssessmentRequests/` liegen HTTP-Verträge und Handler unter `Endpoints/`. `Application/` enthält Eingabeprüfung und Abfragewerte. `Domain/` enthält den Auftrag, Routing und Statusregeln. In `Persistence/` stehen Mandantenauflösung, Dapper-Abfragen und PostgreSQL-Transaktionen. `Storage/` enthält Migrationen und Seeds. `Notifications/` enthält Outbox-Relay, Rebus-Worker und Demo-Empfänger.
 
 ## Verhalten und Grenzen
 
@@ -53,7 +53,7 @@ Compose-Zugangsdaten, API-Keys, Cursor-Signaturschlüssel und Receiver sind auss
 
 ## Testabdeckung
 
-`dotnet test --settings coverage.runsettings --collect:"XPlat Code Coverage"` erzeugt einen Cobertura-Bericht für den handgeschriebenen Anwendungscode. Der verifizierte Podman-Lauf umfasst **40 bestandene Tests**, **89,8 % Zeilenabdeckung** und **81,4 % Zweigabdeckung**. Generierte OpenAPI-Dateien liegen außerhalb der Messung. Die Tests kombinieren isolierte Unit-Tests mit HTTP- und PostgreSQL-Integrationstests. Für Parallelität, Transaktionen und Rebus zählen die fachlichen Assertions mehr als der Prozentwert. Getestet sind unter anderem parallele Anlage und ETag-Updates, ein erzwungener Outbox-Rollback, verspätete Commits, Retry-Termine und die Error Queue. Ein Broker-Wechsel und ein Rollback auf eine ältere Release-Version wurden nicht ausgeführt.
+`dotnet test --settings coverage.runsettings --collect:"XPlat Code Coverage"` erzeugt einen Cobertura-Bericht für den handgeschriebenen Anwendungscode. Der verifizierte Podman-Lauf umfasst **47 bestandene Tests**, **90,0 % Zeilenabdeckung** und **83,1 % Zweigabdeckung**. Generierte OpenAPI-Dateien liegen außerhalb der Messung. Die Tests kombinieren isolierte Unit-Tests mit HTTP- und PostgreSQL-Integrationstests. Für Parallelität, Transaktionen und Rebus zählen die fachlichen Assertions mehr als der Prozentwert. Getestet sind unter anderem parallele Anlage und ETag-Updates, ein erzwungener Outbox-Rollback, verspätete Commits, Retry-Termine und die Error Queue. Ein Broker-Wechsel und ein Rollback auf eine ältere Release-Version wurden nicht ausgeführt.
 
 ## Reproduzierbare Lastmessung
 
@@ -73,7 +73,7 @@ Alle 850 Anfragen waren erfolgreich. Beide API-Instanzen lieferten einen erfolgr
 
 ## AI-Zusammenarbeit
 
-`AGENTS.md` und `PLAN.md` dokumentieren die verwendeten Projektanweisungen und den Gesprächsplan. GPT-6.1-Terra unterstützte Betriebsdokumentation und Testwerkzeuge, GPT-6.2-Sol prüfte die kritischen Pfade. Ein korrigierter Befund war die fehlende externe Bestell-ID in der 409-Fehlerantwort. Ein weiteres korrigiertes Missverständnis betraf eine frühe Antwort zur JSON-Validierung: Gefragt war die Existenzprüfung für Mandant und externe Bestell-ID. Die Korrektur führte zum Index-Lookup und zum Unique Constraint als Entscheidung bei konkurrierenden Anlagen. Tests prüfen fachliche Risiken und Datenbankverhalten gegen PostgreSQL.
+GPT-6.1-Terra unterstützte Betriebsdokumentation und Testwerkzeuge, GPT-6.2-Sol prüfte die kritischen Pfade. Ein korrigierter Befund war die fehlende externe Bestell-ID in der 409-Fehlerantwort. Ein weiteres korrigiertes Missverständnis betraf eine frühe Antwort zur JSON-Validierung: Gefragt war die Existenzprüfung für Mandant und externe Bestell-ID. Die Korrektur führte zum Index-Lookup und zum Unique Constraint als Entscheidung bei konkurrierenden Anlagen. Tests prüfen fachliche Risiken und Datenbankverhalten gegen PostgreSQL.
 
 ## Podman-Test unter Windows
 

@@ -102,4 +102,4 @@ Die tatsächliche Abfrage speichert im selben Update auch die fachlichen Änderu
 
 Der Wert gehört immer zur jeweiligen Auftrags-ID. Zwei verschiedene Aufträge können gleichzeitig ETag `"1"` haben. Die externe Bestell-ID hat eine eigene Aufgabe: Sie verhindert eine doppelte Anlage. Das [Ablaufdiagramm](architecture/flows.md) zeigt den Unterschied.
 
-**Im Code:** [Versionsspalte](src/PropertyExpert.Api/Storage/Sql/003_assessments.sql), [ETag-Erzeugung](src/PropertyExpert.Api/Intake/AssessmentStore.cs), [HTTP-Prüfung](src/PropertyExpert.Api/Intake/MutationEndpoints.cs) und [bedingtes Update](src/PropertyExpert.Api/Intake/AssessmentChanges.cs).
+**Im Code:** [Versionsspalte](src/PropertyExpert.Api/Storage/Sql/003_assessments.sql), [ETag-Erzeugung](src/PropertyExpert.Api/AssessmentRequests/Endpoints/AssessmentResponseMapping.cs), [HTTP-Prüfung](src/PropertyExpert.Api/AssessmentRequests/Endpoints/MutationEndpoints.cs) und [bedingtes Update](src/PropertyExpert.Api/AssessmentRequests/Persistence/AssessmentChanges.cs).
