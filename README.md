@@ -2,6 +2,11 @@
 
 Mandantenfähige ASP.NET-Core-API auf .NET 11 und PostgreSQL. Die API schreibt Änderungen synchron; ein separater Worker übergibt Ereignisse aus einer transaktionalen Outbox über Rebus an einen Demo-Webhook. `PLAN.md` enthält Umfang und Umsetzungsplan, `architecture/` die Architektur und ADRs, `src/` den Dienst und `tests/` die NUnit-Tests.
 
+## Schnellzugriff
+
+- [Ablaufdiagramme und A/C-Vergleich](architecture/flows.md)
+- [Testanleitung und ETag-Erklärung](TESTING.md)
+
 ## Voraussetzungen und Start
 
 - .NET SDK gemäß `global.json`, Docker mit Compose und für den Lasttest Python 3.

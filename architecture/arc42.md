@@ -8,6 +8,10 @@ Mandantentrennung, verbindliche Auftragsänderungen und nachvollziehbare Zustell
 
 ASP.NET Core nimmt Anfragen entgegen und greift mit Dapper auf PostgreSQL zu. Der einmalige DbUp-Startschritt bereitet das Schema vor. Ein getrennt skalierbarer Worker übernimmt Outbox und Rebus aus demselben Image wie die API.
 
+## Laufzeitsichten
+
+Die [Ablaufdiagramme](flows.md) zeigen Anlage, Bearbeitung, Zustellung und Pagination. Der [grafische A/C-Vergleich](workflow-a-c.svg) zeigt die implementierte Variante und die asynchrone Ausbauoption.
+
 ## Entscheidungen
 
 - [Migrationen vor dem API-Start](decisions/001-migrations.md)

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1070" height="457" viewBox="0 0 1070 457" role="img" aria-labelledby="title desc" font-family="system-ui, sans-serif">
+  <title id="title">Auftragsbearbeitung und Abschluss – A und C</title>
+  <desc id="desc">Variante A speichert die Änderung vor HTTP 200 und nutzt Rebus für Webhooks. In Variante C bestätigt HTTP 202 die Annahme. Der Abschluss wartet auf früher angenommene Bearbeitungen.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" viewBox="0 0 7 6">
+      <path d="M0 0l7 3-7 3z" fill="#53646b"/>
+    </marker>
+  </defs>
+  <rect width="1070" height="457" rx="16" fill="#f3f6f7"/>
+  <text x="32" y="40" font-size="25" font-weight="700" fill="#15252e">Auftragsbearbeitung und Abschluss</text>
+  <g transform="translate(32 62)">
+    <rect width="488" height="369" rx="16" fill="white" stroke="#dae1e3"/>
+    <text x="20" y="33" font-size="21" font-weight="700" fill="#1b6557">A · Implementiert</text>
+    <text x="20" y="56" font-size="14" fill="#394b53">Die Änderung ist beim Antworten bereits wirksam.</text>
+    <g transform="translate(20 75)">
+      <rect width="448" height="72" rx="10" fill="#f4f6f7"/>
+      <text x="14" y="30" font-size="16" font-weight="600" fill="#15252e">API prüft Auftrag und ETag</text>
+      <text x="14" y="52" font-size="14" fill="#394b53">Nur eine Änderung je Version</text>
+    </g>
+    <path d="M244 148v17" stroke="#1b6557" stroke-width="2" marker-end="url(#arrow)"/>
+    <g transform="translate(20 171)">
+      <rect width="448" height="72" rx="10" fill="#f4f6f7"/>
+      <text x="14" y="30" font-size="16" font-weight="600" fill="#15252e">PostgreSQL speichert Änderung und Audit</text>
+      <text x="14" y="52" font-size="14" fill="#394b53">Statuswechsel erzeugt Outbox-Eintrag</text>
+    </g>
+    <path d="M244 244v17" stroke="#1b6557" stroke-width="2" marker-end="url(#arrow)"/>
+    <g transform="translate(20 267)">
+      <rect width="448" height="72" rx="10" fill="#e7f2ef"/>
+      <text x="14" y="30" font-size="16" font-weight="600" fill="#15252e">200 mit aktualisiertem Auftrag und ETag</text>
+      <text x="14" y="52" font-size="14" fill="#394b53">Rebus stellt den Webhook nach dem Commit zu</text>
+    </g>
+  </g>
+  <g transform="translate(550 62)">
+    <rect width="488" height="369" rx="16" fill="white" stroke="#dae1e3"/>
+    <text x="20" y="33" font-size="21" font-weight="700" fill="#534778">C · Ausbauoption</text>
+    <text x="20" y="56" font-size="14" fill="#394b53">Die Antwort bestätigt die Annahme der Bearbeitung.</text>
+    <g transform="translate(20 75)">
+      <rect width="448" height="72" rx="10" fill="#f4f6f7"/>
+      <text x="14" y="30" font-size="16" font-weight="600" fill="#15252e">API nimmt Befehl mit Idempotenzschlüssel an</text>
+      <text x="14" y="52" font-size="14" fill="#394b53">Reihenfolge wird in PostgreSQL gespeichert</text>
+    </g>
+    <path d="M244 148v17" stroke="#534778" stroke-width="2" marker-end="url(#arrow)"/>
+    <g transform="translate(20 171)">
+      <rect width="448" height="72" rx="10" fill="#f4f6f7"/>
+      <text x="14" y="30" font-size="16" font-weight="600" fill="#15252e">202 mit Vorgangs-ID</text>
+      <text x="14" y="52" font-size="14" fill="#394b53">Rebus stößt die Bearbeitung an</text>
+    </g>
+    <path d="M244 244v17" stroke="#534778" stroke-width="2" marker-end="url(#arrow)"/>
+    <g transform="translate(20 267)">
+      <rect width="448" height="72" rx="10" fill="#efeaf7"/>
+      <text x="14" y="30" font-size="16" font-weight="600" fill="#15252e">Abschluss wartet auf frühere Bearbeitungen</text>
+      <text x="14" y="52" font-size="14" fill="#394b53">Ein gescheiterter Befehl blockiert bis zur Klärung</text>
+    </g>
+  </g>
+</svg>
