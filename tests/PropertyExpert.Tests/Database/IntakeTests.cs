@@ -60,11 +60,13 @@ public sealed class IntakeTests
         using var replay = await client.PostAsJsonAsync(TestApplication.Requests,
             Order("ORD-1", 100.00m, ["Invoice", "DamagePhoto", "Invoice"]));
         using var conflict = await client.PostAsJsonAsync(TestApplication.Requests, Order(amount: 101));
+        var problem = await conflict.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Multiple(() =>
         {
             Assert.That(first.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             Assert.That(replay.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(conflict.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+            Assert.That(problem.GetProperty("externalOrderId").GetString(), Is.EqualTo("ORD-1"));
             Assert.That(replay.Headers.ETag, Is.EqualTo(first.Headers.ETag));
         });
     }

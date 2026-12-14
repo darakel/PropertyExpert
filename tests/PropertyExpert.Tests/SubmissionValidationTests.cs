@@ -39,6 +39,15 @@ public sealed class SubmissionValidationTests
             "estimatedDamageAmount", "damageType", "incidentDate", "isEmergency", "documents" }));
     }
 
+    [TestCase("ORD\0-1")]
+    [TestCase(" ")]
+    public void UnpersistableExternalKeysReturnFieldErrors(string key)
+    {
+        using var json = JsonDocument.Parse(JsonSerializer.Serialize(new { externalOrderId = key }));
+        var result = SubmissionValidation.Validate(json.RootElement, Rules, Today);
+        Assert.That(result.Errors.Keys, Does.Contain("externalOrderId"));
+    }
+
     [Test]
     public void CanonicalFormIgnoresDocumentDuplicationOrderAndNumericScale()
     {
