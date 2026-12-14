@@ -29,6 +29,7 @@ services:
     pull_policy: never
     build: .
     environment:
+      Demo__EnableSwagger: "true"
       CursorSigningKey: propertyexpert-local-only-cursor-signing-key
       ConnectionStrings__Postgres: Host=db;Database=propertyexpert;Username=propertyexpert_runtime;Password=local-runtime
     depends_on:
@@ -42,6 +43,7 @@ services:
     pull_policy: never
     profiles: ["load"]
     environment:
+      Demo__EnableSwagger: "true"
       CursorSigningKey: propertyexpert-local-only-cursor-signing-key
       ConnectionStrings__Postgres: Host=db;Database=propertyexpert;Username=propertyexpert_runtime;Password=local-runtime
     depends_on:

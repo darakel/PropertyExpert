@@ -1,3 +1,4 @@
+using Microsoft.OpenApi;
 using Npgsql;
 using PropertyExpert.Api.Intake;
 using PropertyExpert.Api.Notifications;
@@ -34,7 +35,11 @@ builder.Services.AddSingleton(services => NpgsqlDataSource.Create(
 builder.Services.AddSingleton<TenantAccess>();
 builder.Services.AddSingleton<AssessmentStore>();
 builder.Services.AddSingleton<CursorCodec>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
+    options.AddDocumentTransformer<AssessmentOpenApi>();
+});
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
@@ -69,6 +74,10 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.MapHealthChecks("/health");
 app.MapOpenApi();
+if (app.Configuration.GetValue<bool>("Demo:EnableSwagger"))
+{
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "PropertyExpert Assessment API"));
+}
 app.MapAssessments();
 app.Run();
 
