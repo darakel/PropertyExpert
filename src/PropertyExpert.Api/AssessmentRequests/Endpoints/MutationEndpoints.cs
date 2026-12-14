@@ -54,40 +54,26 @@ public static partial class AssessmentEndpoints
         if (action is not ("Start" or "Complete" or "Cancel"))
             return new(Error: Invalid(new() { ["action"] = ["Expected Start, Complete or Cancel."] }));
 
-        var status = (action, order.Status) switch
-        {
-            ("Start", "Open") => "InReview",
-            ("Complete", "InReview") => "Completed",
-            ("Cancel", "AwaitingDocuments" or "Open" or "InReview") => "Cancelled",
-            _ => null
-        };
-        return status is null ? new(Error: InvalidStatus(order, action))
-            : new(order with { Status = status }, action);
+        var updated = AssessmentLifecycle.Transition(order, action);
+        return updated is null ? new(Error: InvalidStatus(order, action)) : new(updated, action);
     }
 
     private static ChangeResult ApplyDocuments(AssessmentRequest order, JsonElement body)
     {
         var errors = new Dictionary<string, string[]>();
         var documents = SubmissionValidation.ReadDocuments(body, errors);
-        if (documents.Length + order.Documents.Length > 20)
-            errors["documents"] = ["The assessment may hold at most 20 document entries."];
         if (errors.Count != 0)
             return new(Error: Invalid(errors));
-        if (order.Status is "Completed" or "Cancelled")
+
+        var (updated, rejection) = AssessmentLifecycle.AddDocuments(order, documents);
+        if (rejection == DocumentAdditionRejection.LimitExceeded)
+            return new(Error: Invalid(new() { ["documents"] = ["The assessment may hold at most 20 document entries."] }));
+        if (rejection == DocumentAdditionRejection.InvalidStatus)
             return new(Error: InvalidStatus(order, "AddDocuments"));
 
-        var combined = order.Documents.Concat(documents).ToArray();
-        var desired = order with { Documents = combined };
-        if (order.Status == "AwaitingDocuments")
-        {
-            var missing = AssessmentRouting.MissingDocuments(combined);
-            desired = desired with { MissingDocuments = missing };
-            if (missing.Length == 0)
-                desired = desired with { Status = "Open", Route = "AutomaticReview", RoutingReason = "DocumentsCompleted" };
-        }
-
-        return new(desired, "AddDocuments");
+        return new(updated, "AddDocuments");
     }
+
 
     private static IResult InvalidStatus(AssessmentRequest order, string trigger) => Results.Problem(
         statusCode: 409, title: $"The requested change is not allowed in {order.Status}.",
