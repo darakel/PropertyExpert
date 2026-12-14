@@ -51,6 +51,29 @@ public sealed class ContractTests
     }
 
     [Test]
+    public async Task FailedOutboxInsertRollsBackNewRequestAndAudit()
+    {
+        await using var db = await PostgreSqlRuntime.CreateDatabase();
+        using var host = new TestApplication(db.ConnectionString);
+        using var client = host.Client();
+        await using var connection = await PostgreSqlRuntime.Open(db.ConnectionString);
+        await using var reject = new NpgsqlCommand(
+            "ALTER TABLE assessment.outbox ADD CHECK (event_type <> 'AssessmentCreated')", connection);
+        await reject.ExecuteNonQueryAsync();
+
+        using var failed = await client.PostAsJsonAsync(TestApplication.Requests, IntakeTests.Order());
+        await using var count = new NpgsqlCommand("""
+            SELECT (SELECT count(*) FROM assessment.requests) + (SELECT count(*) FROM assessment.audit)
+            """, connection);
+        var persisted = await count.ExecuteScalarAsync();
+        Assert.Multiple(() =>
+        {
+            Assert.That(failed.StatusCode, Is.EqualTo(HttpStatusCode.InternalServerError));
+            Assert.That(persisted, Is.EqualTo(0L));
+        });
+    }
+
+    [Test]
     public async Task DocumentLimitIncludesDuplicateEntriesAlreadyStored()
     {
         await using var db = await PostgreSqlRuntime.CreateDatabase();
