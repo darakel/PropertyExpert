@@ -30,6 +30,21 @@ def request(origin, method, body, timeout, key):
         return None, "timeout" if isinstance(error, TimeoutError) or "timed out" in str(error).lower() else "network_error"
 
 
+def order(order_id):
+    return {"externalOrderId": order_id, "countryCode": "DE", "currency": "EUR",
+            "estimatedDamageAmount": 100, "damageType": "Water",
+            "incidentDate": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+            "documents": ["DamagePhoto", "Invoice"]}
+
+
+def warm_up(args, run_id):
+    for index, origin in enumerate(args.origins):
+        for method, body in (("POST", order(f"warmup-{run_id}-{index}")), ("GET", None)):
+            duration, status = request(origin, method, body, args.timeout, args.key)
+            if duration is None:
+                raise RuntimeError(f"Warm-up failed for {method} {origin}: {status}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origins", nargs=2, required=True, help="Two API origins, e.g. http://localhost:8080 http://localhost:8081")
@@ -45,6 +60,7 @@ def main():
                       "origins": args.origins, "seconds_per_rate": args.seconds,
                       "timeout_seconds": args.timeout, "mix": "50% list GET, 50% unique create POST",
                       "run_id": run_id}), flush=True)
+    warm_up(args, run_id)
     sequence = 0
     for rate in (10, 25, 50):
         results = defaultdict(list)
@@ -60,11 +76,7 @@ def main():
                 method = "GET" if sequence % 2 == 0 else "POST"
                 # Alternate origins independently of the GET/POST alternation.
                 origin = args.origins[(sequence // 2) % 2]
-                body = None if method == "GET" else {
-                    "externalOrderId": f"load-{run_id}-{sequence}", "countryCode": "DE", "currency": "EUR",
-                    "estimatedDamageAmount": 100, "damageType": "Water",
-                    "incidentDate": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
-                    "documents": ["DamagePhoto", "Invoice"]}
+                body = None if method == "GET" else order(f"load-{run_id}-{sequence}")
                 jobs.append((method, pool.submit(request, origin, method, body, args.timeout, args.key)))
                 sequence += 1
             scheduling_seconds = time.monotonic() - started
