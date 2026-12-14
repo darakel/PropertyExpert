@@ -13,11 +13,8 @@ public sealed record Assessment(Guid Id, string ExternalOrderId, string CountryC
 
     public string ETag => $"\"{Version}\"";
 
-    public object Representation() => new
-    {
-        Id, ExternalOrderId, CountryCode, Status, Route, RoutingReason, MissingDocuments,
-        Documents, CreatedAtUtc, UpdatedAtUtc, ETag
-    };
+    public AssessmentResource Representation() => new(Id, ExternalOrderId, CountryCode, Status, Route,
+        RoutingReason, MissingDocuments, Documents, CreatedAtUtc, UpdatedAtUtc, ETag);
 }
 
 public sealed partial class AssessmentStore(NpgsqlDataSource dataSource)

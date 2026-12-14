@@ -19,7 +19,7 @@ public static class SubmissionValidation
         }
 
         var order = Text(body, "externalOrderId")?.Trim();
-        if (order is null || order.Length is < 1 or > 64)
+        if (order is null || order.EnumerateRunes().Count() is < 1 or > 64 || order.Contains('\0'))
             errors["externalOrderId"] = ["Expected 1 to 64 characters after trimming."];
 
         var country = Text(body, "countryCode");
@@ -64,8 +64,7 @@ public static class SubmissionValidation
 
         if (field.ValueKind == JsonValueKind.Array && field.GetArrayLength() <= 20)
         {
-            var documents = field.EnumerateArray().Select(item => item.ValueKind == JsonValueKind.String
-                ? item.GetString()! : string.Empty).ToArray();
+            var documents = field.EnumerateArray().Select(item => StringValue(item) ?? string.Empty).ToArray();
             if (documents.All(DocumentTypes.Contains))
                 return documents;
         }
@@ -74,10 +73,20 @@ public static class SubmissionValidation
         return [];
     }
 
-    public static string? Text(JsonElement body, string name)
+    public static string? Text(JsonElement body, string name) => StringValue(Field(body, name));
+
+    private static string? StringValue(JsonElement value)
     {
-        var value = Field(body, name);
-        return value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (value.ValueKind != JsonValueKind.String)
+            return null;
+        try
+        {
+            return value.GetString();
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     private static JsonElement Field(JsonElement body, string name) =>

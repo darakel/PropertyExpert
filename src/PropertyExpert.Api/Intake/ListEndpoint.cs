@@ -32,9 +32,6 @@ public static partial class AssessmentEndpoints
 
         if (!PageFilter.TryRead(query, cursor?.Filter, out var filters))
             return Problem(400, "invalid_filter", "A filter is invalid or does not match the cursor.");
-        if (cursor is null && filters.CountryCode is not null
-            && !(await access.Rules(tenant, context.RequestAborted)).ContainsKey(filters.CountryCode))
-            return Problem(400, "invalid_filter", "The country is not configured for this corporation.");
 
         var results = await store.Page(tenant.Id, filters, cursor?.Position, context.RequestAborted);
         string? nextCursor = null;
@@ -45,6 +42,6 @@ public static partial class AssessmentEndpoints
                 new(last.Id, last.CreatedAtUtc, last.PageSnapshot!), cursor?.ExpiresAt ?? now.AddMinutes(ttl)));
         }
 
-        return Results.Ok(new { items = results.Take(filters.PageSize).Select(item => item.Representation()), nextCursor });
+        return Results.Ok(new AssessmentPage(results.Take(filters.PageSize).Select(item => item.Representation()), nextCursor));
     }
 }

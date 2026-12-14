@@ -8,13 +8,28 @@ public static partial class AssessmentEndpoints
 
     public static void MapAssessments(this WebApplication app)
     {
-        app.MapGet(BasePath, List).WithName("ListAssessments");
-        app.MapPost(BasePath, Submit).WithName("CreateAssessment");
-        app.MapGet(BasePath + "/{id:guid}", Get).WithName("GetAssessment");
-        app.MapGet(BasePath + "/{id:guid}/history", History).WithName("GetAssessmentHistory");
-        app.MapPost(BasePath + "/{id:guid}/transitions", Transition).WithName("TransitionAssessment");
-        app.MapPost(BasePath + "/{id:guid}/documents", AddDocuments).WithName("AddAssessmentDocuments");
+        app.MapGet(BasePath, List).WithName("ListAssessments")
+            .WithDescription("Filters: status, route, countryCode, createdFrom (inclusive UTC), createdTo (exclusive UTC), pageSize (1–100, default 50), cursor, cursorTtlMinutes (first page only, 1–120, default 30).")
+            .Produces<AssessmentPage>().ProducesProblem(400).ProducesProblem(401);
+        app.MapPost(BasePath, Submit).WithName("CreateAssessment")
+            .Accepts<CreateAssessmentBody>("application/json")
+            .Produces<AssessmentResource>(201).Produces<AssessmentResource>()
+            .ProducesValidationProblem().ProducesProblem(401).ProducesProblem(409);
+        app.MapGet(BasePath + "/{id:guid}", Get).WithName("GetAssessment")
+            .Produces<AssessmentResource>().ProducesProblem(401).ProducesProblem(404);
+        app.MapGet(BasePath + "/{id:guid}/history", History).WithName("GetAssessmentHistory")
+            .Produces<IEnumerable<AuditEntry>>().ProducesProblem(401).ProducesProblem(404);
+        DescribeChange<TransitionBody>(app.MapPost(BasePath + "/{id:guid}/transitions", Transition)
+            .WithName("TransitionAssessment"));
+        DescribeChange<AddDocumentsBody>(app.MapPost(BasePath + "/{id:guid}/documents", AddDocuments)
+            .WithName("AddAssessmentDocuments"));
     }
+
+    private static void DescribeChange<T>(RouteHandlerBuilder endpoint) where T : notnull => endpoint
+        .Accepts<T>("application/json").WithDescription("Send the current ETag in If-Match.")
+        .Produces<AssessmentResource>().ProducesValidationProblem()
+        .ProducesProblem(401).ProducesProblem(404).ProducesProblem(409)
+        .ProducesProblem(412).ProducesProblem(428);
 
     private static async Task<IResult> Submit(HttpContext context, TenantAccess access,
         AssessmentStore store, TimeProvider clock)
@@ -37,7 +52,12 @@ public static partial class AssessmentEndpoints
         var (order, created) = await store.Create(tenant.Id, input, routing, now, context.RequestAborted);
 
         if (!created && !string.Equals(input.CanonicalJson(), order.OriginalSubmission, StringComparison.Ordinal))
-            return Problem(409, "external_order_conflict", "This external order has different submitted data.");
+            return Results.Problem(statusCode: 409, title: "This external order has different submitted data.",
+                extensions: new Dictionary<string, object?>
+                {
+                    ["code"] = "external_order_conflict",
+                    ["externalOrderId"] = input.ExternalOrderId
+                });
 
         context.Response.Headers.ETag = order.ETag;
         return created ? Results.Created($"{BasePath}/{order.Id}", order.Representation())
