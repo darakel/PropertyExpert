@@ -1,5 +1,6 @@
 using System.Text.Json;
-using PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Application;
+using PropertyExpert.Api.AssessmentRequests.Domain;
 
 namespace PropertyExpert.Tests;
 

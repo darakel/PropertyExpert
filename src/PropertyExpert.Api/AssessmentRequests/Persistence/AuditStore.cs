@@ -1,7 +1,9 @@
 using Dapper;
 using Npgsql;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Domain;
+
+namespace PropertyExpert.Api.AssessmentRequests.Persistence;
 
 public sealed record AuditEntry(DateTime OccurredAtUtc, string Trigger, string? FromStatus,
     string ToStatus, string? FromRoute, string ToRoute);

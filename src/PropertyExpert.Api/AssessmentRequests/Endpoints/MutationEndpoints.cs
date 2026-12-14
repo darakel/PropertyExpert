@@ -1,6 +1,10 @@
 using System.Text.Json;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Application;
+using PropertyExpert.Api.AssessmentRequests.Domain;
+using PropertyExpert.Api.AssessmentRequests.Persistence;
+
+namespace PropertyExpert.Api.AssessmentRequests.Endpoints;
 
 public static partial class AssessmentEndpoints
 {
@@ -24,7 +28,7 @@ public static partial class AssessmentEndpoints
         var version = context.Request.Headers.IfMatch;
         if (version.Count == 0)
             return Problem(428, "if_match_required", "The current ETag is required.");
-        if (version.Count != 1 || version[0] != order.ETag)
+        if (version.Count != 1 || version[0] != order.ETag())
             return Stale();
 
         using var body = await ReadBody(context);
@@ -40,7 +44,7 @@ public static partial class AssessmentEndpoints
         if (updated is null)
             return Stale();
 
-        context.Response.Headers.ETag = updated.ETag;
+        context.Response.Headers.ETag = updated.ETag();
         return Results.Ok(updated.Representation());
     }
 

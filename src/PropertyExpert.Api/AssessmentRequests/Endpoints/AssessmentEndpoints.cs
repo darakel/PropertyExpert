@@ -1,6 +1,10 @@
 using System.Text.Json;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Application;
+using PropertyExpert.Api.AssessmentRequests.Domain;
+using PropertyExpert.Api.AssessmentRequests.Persistence;
+
+namespace PropertyExpert.Api.AssessmentRequests.Endpoints;
 
 public static partial class AssessmentEndpoints
 {
@@ -59,7 +63,7 @@ public static partial class AssessmentEndpoints
                     ["externalOrderId"] = input.ExternalOrderId
                 });
 
-        context.Response.Headers.ETag = order.ETag;
+        context.Response.Headers.ETag = order.ETag();
         return created ? Results.Created($"{BasePath}/{order.Id}", order.Representation())
             : Results.Ok(order.Representation());
     }
@@ -74,7 +78,7 @@ public static partial class AssessmentEndpoints
         if (order is null)
             return NotFound();
 
-        context.Response.Headers.ETag = order.ETag;
+        context.Response.Headers.ETag = order.ETag();
         return Results.Ok(order.Representation());
     }
 

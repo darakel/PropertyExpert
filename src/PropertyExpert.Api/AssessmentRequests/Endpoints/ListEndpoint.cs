@@ -1,6 +1,10 @@
 using System.Globalization;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Application;
+using PropertyExpert.Api.AssessmentRequests.Domain;
+using PropertyExpert.Api.AssessmentRequests.Persistence;
+
+namespace PropertyExpert.Api.AssessmentRequests.Endpoints;
 
 public static partial class AssessmentEndpoints
 {
@@ -30,7 +34,7 @@ public static partial class AssessmentEndpoints
             return Problem(400, "invalid_filter", "cursorTtlMinutes must be between 1 and 120.");
         }
 
-        if (!PageFilter.TryRead(query, cursor?.Filter, out var filters))
+        if (!PageFilterParser.TryRead(query, cursor?.Filter, out var filters))
             return Problem(400, "invalid_filter", "A filter is invalid or does not match the cursor.");
 
         var results = await store.Page(tenant.Id, filters, cursor?.Position, context.RequestAborted);
@@ -39,7 +43,7 @@ public static partial class AssessmentEndpoints
         {
             var last = results[filters.PageSize - 1];
             nextCursor = cursors.Encode(new(tenant.Id, filters,
-                new(last.Id, last.CreatedAtUtc, last.PageSnapshot!), cursor?.ExpiresAt ?? now.AddMinutes(ttl)));
+                new(last.Id, last.CreatedAtUtc, last.PageSnapshot), cursor?.ExpiresAt ?? now.AddMinutes(ttl)));
         }
 
         return Results.Ok(new AssessmentPage(results.Take(filters.PageSize).Select(item => item.Representation()), nextCursor));

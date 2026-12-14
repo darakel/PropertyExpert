@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
-namespace PropertyExpert.Api.Intake;
+namespace PropertyExpert.Api.AssessmentRequests.Endpoints;
 
 internal sealed class AssessmentOpenApi : IOpenApiDocumentTransformer
 {

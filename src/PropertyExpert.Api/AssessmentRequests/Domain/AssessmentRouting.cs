@@ -1,4 +1,4 @@
-namespace PropertyExpert.Api.Intake;
+namespace PropertyExpert.Api.AssessmentRequests.Domain;
 
 public sealed record RoutingDecision(string Route, string Reason, string[] MissingDocuments)
 {

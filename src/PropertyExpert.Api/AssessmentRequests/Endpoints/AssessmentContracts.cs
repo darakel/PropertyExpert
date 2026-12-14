@@ -1,4 +1,4 @@
-namespace PropertyExpert.Api.Intake;
+namespace PropertyExpert.Api.AssessmentRequests.Endpoints;
 
 public sealed record CreateAssessmentBody(string ExternalOrderId, string CountryCode, string Currency,
     decimal EstimatedDamageAmount, string DamageType, DateOnly IncidentDate,

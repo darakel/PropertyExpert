@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Domain;
+
+namespace PropertyExpert.Api.AssessmentRequests.Application;
 
 public static class SubmissionValidation
 {

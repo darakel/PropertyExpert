@@ -1,12 +1,9 @@
 using Dapper;
 using Npgsql;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Domain;
 
-public sealed record CountryRule(string CountryCode, string Currency, decimal Threshold, string[] AlwaysExpert)
-{
-    public CountryRule() : this("", "", 0, []) { }
-}
+namespace PropertyExpert.Api.AssessmentRequests.Persistence;
 
 public sealed record Tenant(Guid Id, string[] AlwaysExpert)
 {

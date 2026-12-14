@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 
-namespace PropertyExpert.Api.Intake;
+namespace PropertyExpert.Api.AssessmentRequests.Domain;
 
 public sealed record IntakeSubmission(string ExternalOrderId, string CountryCode, string Currency,
     decimal Amount, string DamageType, DateOnly IncidentDate, bool IsEmergency, string[] Documents)

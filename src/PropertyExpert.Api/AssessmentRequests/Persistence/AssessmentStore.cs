@@ -1,21 +1,9 @@
 using Dapper;
 using Npgsql;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Domain;
 
-public sealed record AssessmentRequest(Guid Id, string ExternalOrderId, string CountryCode, string Status,
-    string Route, string RoutingReason, string[] MissingDocuments, string[] Documents,
-    DateTime CreatedAtUtc, DateTime UpdatedAtUtc, long Version, string OriginalSubmission)
-{
-    public AssessmentRequest() : this(Guid.Empty, "", "", "", "", "", [], [], default, default, 0, "") { }
-
-    public string? PageSnapshot { get; init; }
-
-    public string ETag => $"\"{Version}\"";
-
-    public AssessmentResource Representation() => new(Id, ExternalOrderId, CountryCode, Status, Route,
-        RoutingReason, MissingDocuments, Documents, CreatedAtUtc, UpdatedAtUtc, ETag);
-}
+namespace PropertyExpert.Api.AssessmentRequests.Persistence;
 
 public sealed partial class AssessmentStore(NpgsqlDataSource dataSource)
 {

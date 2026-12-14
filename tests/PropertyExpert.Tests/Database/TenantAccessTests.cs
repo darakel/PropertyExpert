@@ -1,5 +1,5 @@
 using Npgsql;
-using PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Persistence;
 
 namespace PropertyExpert.Tests.Database;
 

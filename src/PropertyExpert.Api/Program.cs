@@ -1,6 +1,7 @@
 using Microsoft.OpenApi;
 using Npgsql;
-using PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Endpoints;
+using PropertyExpert.Api.AssessmentRequests.Persistence;
 using PropertyExpert.Api.Notifications;
 using PropertyExpert.Api.Storage;
 

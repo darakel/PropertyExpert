@@ -1,9 +1,10 @@
 using System.Globalization;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Application;
 
-internal sealed record PageFilter(string? Status, string? Route, string? CountryCode, DateTime? CreatedFrom,
-    DateTime? CreatedTo, int PageSize)
+namespace PropertyExpert.Api.AssessmentRequests.Endpoints;
+
+internal static class PageFilterParser
 {
     private static readonly string[] Statuses = ["AwaitingDocuments", "Open", "InReview", "Completed", "Cancelled"];
     private static readonly string[] Routes = ["AutomaticReview", "ExpertReview", "ManualReview"];

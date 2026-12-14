@@ -1,4 +1,4 @@
-using PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Domain;
 
 namespace PropertyExpert.Tests;
 

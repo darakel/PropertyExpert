@@ -3,9 +3,10 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Application;
 
-internal sealed record CursorPosition(Guid Id, DateTime CreatedAtUtc, string Snapshot);
+namespace PropertyExpert.Api.AssessmentRequests.Endpoints;
+
 internal sealed record AssessmentCursor(Guid Tenant, PageFilter Filter, CursorPosition Position, DateTimeOffset ExpiresAt);
 
 internal sealed class CursorCodec(IConfiguration configuration)

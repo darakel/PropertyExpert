@@ -1,7 +1,9 @@
 using Dapper;
 using Npgsql;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Domain;
+
+namespace PropertyExpert.Api.AssessmentRequests.Persistence;
 
 public sealed partial class AssessmentStore
 {

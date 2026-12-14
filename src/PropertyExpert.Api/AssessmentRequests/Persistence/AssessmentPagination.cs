@@ -1,14 +1,22 @@
 using Dapper;
 
-namespace PropertyExpert.Api.Intake;
+using PropertyExpert.Api.AssessmentRequests.Application;
+using PropertyExpert.Api.AssessmentRequests.Domain;
+
+namespace PropertyExpert.Api.AssessmentRequests.Persistence;
+
+internal sealed record AssessmentPageRow : AssessmentRequest
+{
+    public string PageSnapshot { get; init; } = "";
+}
 
 public sealed partial class AssessmentStore
 {
-    internal async Task<AssessmentRequest[]> Page(Guid corporation, PageFilter filter, CursorPosition? position,
+    internal async Task<AssessmentPageRow[]> Page(Guid corporation, PageFilter filter, CursorPosition? position,
         CancellationToken ct)
     {
         await using var connection = await source.OpenConnectionAsync(ct);
-        var rows = await connection.QueryAsync<AssessmentRequest>(new CommandDefinition($"""
+        var rows = await connection.QueryAsync<AssessmentPageRow>(new CommandDefinition($"""
             WITH boundary AS (
                 SELECT COALESCE(CAST(@snapshot AS pg_snapshot), pg_current_snapshot()) AS value
             )
