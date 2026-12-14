@@ -8,6 +8,8 @@ Mandantentrennung, verbindliche Auftragsänderungen und nachvollziehbare Zustell
 
 ASP.NET Core nimmt Anfragen entgegen und greift mit Dapper auf PostgreSQL zu. Der einmalige DbUp-Startschritt bereitet das Schema vor. Ein getrennt skalierbarer Worker übernimmt Outbox und Rebus aus demselben Image wie die API.
 
+Der Auftrag heißt im Fachmodell AssessmentRequest. Das Modul AssessmentRequests gliedert sich in HTTP-Endpunkte, Anwendungslogik, Fachregeln und PostgreSQL-Zugriff. Zustellung und Migrationen liegen in eigenen Bereichen.
+
 ## Laufzeitsichten
 
 Die [Ablaufdiagramme](flows.md) zeigen Anlage, Bearbeitung, Zustellung und Pagination. Der [grafische A/C-Vergleich](workflow-a-c.svg) zeigt die implementierte Variante und die asynchrone Ausbauoption.
@@ -19,3 +21,4 @@ Die [Ablaufdiagramme](flows.md) zeigen Anlage, Bearbeitung, Zustellung und Pagin
 - [Auftragsänderungen synchron festschreiben](decisions/003-synchronous-mutations.md)
 - [Transaktionale Outbox mit Rebus](decisions/004-outbox-and-transport.md)
 - [Stabile Pagination bei parallelen Anlagen](decisions/005-pagination.md)
+- [Auftragsmodul nach Verantwortlichkeit gliedern](decisions/006-assessment-request-structure.md)
